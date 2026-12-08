@@ -150,16 +150,21 @@ async function yandex(page, url) {
 
 // ---------- 2ГИС ----------
 async function twogis(page, url) {
-  let apiUrl = null;
+  let key = null;
+  let branchUrl = null;
   const onReq = (req) => {
     const u = req.url();
-    if (/public-api\.reviews\.2gis\.com\/.*\/reviews/.test(u) && !apiUrl) apiUrl = u;
+    if (!/public-api\.reviews\.2gis\.com/.test(u)) return;
+    const k = new URL(u).searchParams.get('key');
+    if (k && !key) key = k;
+    if (/\/branches\/\d+\/reviews/.test(u) && !branchUrl) branchUrl = u;
   };
   page.on('request', onReq);
   const m = url.match(/firm\/(\d+)/);
   const firmId = m ? m[1] : null;
   const u0 = new URL(url);
-  const target = firmId ? `${u0.origin}${u0.pathname.split('/firm/')[0].replace(/\/search\/.*$/, '')}/firm/${firmId}/tab/reviews` : url;
+  const city = u0.pathname.split('/firm/')[0].replace(/\/search\/.*$/, '');
+  const target = firmId ? `${u0.origin}${city}/firm/${firmId}/tab/reviews` : url;
 
   await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await settle(page, 5000);
@@ -168,33 +173,49 @@ async function twogis(page, url) {
 
   let reviews = [];
   let error = '';
-  if (apiUrl) {
-    const a = new URL(apiUrl);
+  let used = '';
+  const candidates = [];
+  if (branchUrl) {
+    const a = new URL(branchUrl);
     a.searchParams.set('sort_by', 'date_created');
     a.searchParams.set('limit', '20');
+    candidates.push(a.toString());
+  }
+  if (key && firmId) {
+    for (const v of ['2.0', '3.0']) {
+      candidates.push(`https://public-api.reviews.2gis.com/${v}/branches/${firmId}/reviews?limit=20&sort_by=date_created&is_advertiser=false&rated=true&without_my_first_review=false&key=${key}&locale=ru_RU`);
+    }
+  }
+  for (const c of candidates) {
     try {
-      const r = await fetch(a.toString(), { headers: { Referer: 'https://2gis.ru/', Origin: 'https://2gis.ru' } });
+      const r = await fetch(c, { headers: { Referer: `${u0.origin}/`, Origin: u0.origin } });
       const j = await r.json();
-      reviews = (j.reviews || []).map((x) => ({
+      if (!Array.isArray(j.reviews)) { error = `код ${r.status}`; continue; }
+      reviews = j.reviews.map((x) => ({
         id: String(x.id),
-        author: (x.user && x.user.name) || '',
+        author: (x.user && (x.user.name || x.user.first_name)) || '',
         rating: x.rating || null,
         date: '',
         iso: x.date_created || null,
         text: SHORT(x.text),
         url: target,
       }));
+      used = c.replace(/key=[^&]+/, 'key=…');
+      error = '';
+      break;
     } catch (e) {
       error = String(e.message || e);
     }
   }
-  return { reviews, museum, apiUrl, error, target };
+  return { reviews, museum, key: key ? 'есть' : 'нет', used, error, target };
 }
 
 // ---------- otzovik.by (простой запрос, без браузера) ----------
-async function otzovikBy(url, UA) {
-  const r = await fetch(url, { headers: { 'User-Agent': UA, 'Accept-Language': 'ru-RU,ru;q=0.9' } });
-  const html = await r.text();
+async function otzovikBy(page, url) {
+  const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await settle(page, 1500);
+  const html = await page.content();
+  const r = { status: resp ? resp.status() : 0 };
   const reviews = [];
   const parts = html.split('<div class="wpd-comment-wrap');
   for (const p of parts.slice(1)) {
@@ -202,7 +223,9 @@ async function otzovikBy(url, UA) {
     const id = (p.match(/id="comment-(\d+)"/) || [])[1];
     const author = ((p.match(/class="wpd-comment-author[^"]*">([\s\S]*?)<\/div>/) || [])[1] || '').replace(/<[^>]+>/g, '').trim();
     const dateTitle = (p.match(/class="wpd-comment-date" title="([^"]+)"/) || [])[1] || '';
-    const ratingBlock = (p.match(/wpd-cf-value">([\s\S]*?)<\/div>/) || [])[1] || '';
+    const rStart = p.indexOf('wpd-cf-rating');
+    const rEnd = p.indexOf('commenttext', rStart);
+    const ratingBlock = p.slice(rStart, rEnd > 0 ? rEnd : rStart + 3000);
     const rating = (ratingBlock.match(/wcf-active-star/g) || []).length || null;
     const textHtml = (p.match(/<div class="description">([\s\S]*?)<\/div>/) || [])[1] || '';
     const text = textHtml.replace(/<br\s*\/?>/g, '\n').replace(/<\/p>\s*<p>/g, '\n\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&amp;/g, '&');
@@ -215,4 +238,46 @@ async function otzovikBy(url, UA) {
   return { reviews, status: r.status };
 }
 
-module.exports = { google, yandex, twogis, otzovikBy, yandexReviewsUrl, SHORT };
+// ---------- sharh.commeta.uz ----------
+async function sharh(page, url) {
+  let list = null;
+  let sample = '';
+  let apiUrl = '';
+  const onResp = async (res) => {
+    const u = res.url();
+    if (!/commeta\.uz\/review\/api\/.*front_office\/.*company=/i.test(u)) return;
+    try {
+      const j = await res.json();
+      const arr = Array.isArray(j) ? j : j.results || j.data || j.items;
+      if (Array.isArray(arr) && !list) {
+        list = arr;
+        apiUrl = u;
+        sample = JSON.stringify(arr[0] || {}).slice(0, 1500);
+      }
+    } catch (e) {}
+  };
+  page.on('response', onResp);
+  await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await settle(page, 8000);
+  page.off('response', onResp);
+
+  const pick = (o, keys) => { for (const k of keys) { const v = k.split('.').reduce((a, b) => (a == null ? a : a[b]), o); if (v != null && v !== '') return v; } return null; };
+  const reviews = (list || []).map((it) => {
+    const rating = pick(it, ['rating', 'score', 'stars', 'grade', 'mark', 'rate']);
+    const fn = pick(it, ['user.full_name', 'user.name', 'author.full_name', 'author.name', 'user_name', 'full_name', 'name']);
+    const ln = pick(it, ['user.first_name', 'author.first_name']);
+    return {
+      id: String(pick(it, ['id', 'uuid', 'pk']) || ''),
+      author: String(fn || ln || ''),
+      rating: rating != null ? Math.round(Number(rating)) : null,
+      date: '',
+      iso: pick(it, ['created_at', 'created', 'date', 'created_date', 'published_at']),
+      text: SHORT(String(pick(it, ['text', 'comment', 'content', 'body', 'review', 'description']) || '')),
+      url,
+    };
+  });
+  reviews.sort((a, b) => String(b.iso || '').localeCompare(String(a.iso || '')));
+  return { reviews, apiUrl: apiUrl.split('?')[0], sample };
+}
+
+module.exports = { sharh,  google, yandex, twogis, otzovikBy, yandexReviewsUrl, SHORT };
