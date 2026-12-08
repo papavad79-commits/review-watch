@@ -145,7 +145,14 @@ async function yandex(page, url) {
     );
     reviews = items.map((r) => ({ ...r, id: `${r.author}|${r.iso}`, text: SHORT(r.text), url: target }));
   }
-  return { reviews, sorted, captcha, via: sorted && apiReviews ? 'api' : 'dom' };
+  let empty = false;
+  if (!reviews.length && !captcha) {
+    try {
+      const body = await page.evaluate(() => document.body.innerText);
+      empty = /отзывов пока нет|нет отзывов|будьте первым|станьте первым|0 отзывов/i.test(body) || !/\d+\s+отзыв/i.test(body);
+    } catch (e) {}
+  }
+  return { reviews, sorted, captcha, empty, via: sorted && apiReviews ? 'api' : 'dom' };
 }
 
 // ---------- 2ГИС ----------
@@ -258,7 +265,11 @@ async function sharh(page, url) {
   };
   page.on('response', onResp);
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
-  await settle(page, 8000);
+  for (let i = 0; i < 20 && !list; i++) await settle(page, 1000);
+  if (!list) {
+    await page.mouse.wheel(0, 2500);
+    for (let i = 0; i < 8 && !list; i++) await settle(page, 1000);
+  }
   page.off('response', onResp);
 
   const pick = (o, keys) => { for (const k of keys) { const v = k.split('.').reduce((a, b) => (a == null ? a : a[b]), o); if (v != null && v !== '') return v; } return null; };
