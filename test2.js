@@ -1,4 +1,4 @@
-// Тест 2: проверяем парсеры — что реально достаём с каждой площадки.
+// Тест 3: проверяем парсеры — что реально достаём с каждой площадки.
 
 const { chromium } = require('playwright');
 const S = require('./sources.js');
@@ -46,7 +46,7 @@ function show(list) {
 
 (async () => {
   const start = Date.now();
-  await sendText('🧪 Тест 2: проверяю, как бот достаёт отзывы.');
+  await sendText('🧪 Тест 3: проверяю, как бот достаёт отзывы.');
 
   const browser = await chromium.launch();
   const UA = `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${browser.version()} Safari/537.36`;
@@ -65,7 +65,7 @@ function show(list) {
       const sec = ((Date.now() - t0) / 1000).toFixed(1);
       const extra = Object.entries(res)
         .filter(([k]) => k !== 'reviews')
-        .map(([k, v]) => `${k}: ${typeof v === 'string' ? v.slice(0, 200) : v}`)
+        .map(([k, v]) => `${k}: ${typeof v === 'string' ? v.slice(0, 1500) : v}`)
         .join('\n');
       msg = `${name}\n${sec} сек, найдено отзывов: ${res.reviews.length}\n${extra}\n\nПервые 3:\n${show(res.reviews)}`;
       summary.push(`${res.reviews.length ? '✅' : '❌'} ${name}: ${res.reviews.length} шт., ${sec} сек`);
@@ -87,38 +87,11 @@ function show(list) {
   await run('Яндекс — GeekBrains Алматы', (p) => S.yandex(p, 'https://yandex.kz/maps/org/geekbrains/240368621808/reviews/'));
   await run('Яндекс (ссылка-профиль) — yandex.uz/profile/37916313145', (p) => S.yandex(p, 'https://yandex.uz/profile/37916313145'));
   await run('2ГИС — Алматы', (p) => S.twogis(p, 'https://2gis.kz/almaty/firm/70000001061025711/tab/reviews'));
-  await run('otzovik.by — Skillbox', async () => S.otzovikBy('https://otzovik.by/places/obrazovatelnaya-platforma-skillbox-by/', UA));
-
-  // sharh.commeta.uz: пока только разведка — какие запросы делает страница
-  {
-    const t0 = Date.now();
-    const { ctx, page } = await newPage();
-    const apis = [];
-    page.on('response', async (res) => {
-      const u = res.url();
-      if (!/commeta\.uz\/.*api/i.test(u)) return;
-      let body = '';
-      try { body = (await res.text()).slice(0, 30000); } catch (e) {}
-      apis.push({ url: u, status: res.status(), body });
-    });
-    try {
-      await page.goto('https://sharh.commeta.uz/ru/lerna', { waitUntil: 'domcontentloaded', timeout: 60000 });
-      await page.waitForTimeout(8000);
-      await page.mouse.wheel(0, 3000);
-      await page.waitForTimeout(4000);
-    } catch (e) {}
-    const sec = ((Date.now() - t0) / 1000).toFixed(1);
-    let text = '';
-    try { text = await page.evaluate(() => document.body.innerText); } catch (e) {}
-    await sendText(`sharh.commeta.uz — Lerna\n${sec} сек, запросов к API: ${apis.length}\n${apis.map((a) => `${a.status} ${a.url.slice(0, 150)}`).join('\n')}`);
-    try { await sendPhoto(await page.screenshot(), 'sharh.commeta.uz'); } catch (e) {}
-    await sendDoc(JSON.stringify({ text: text.slice(0, 20000), apis }, null, 1), 'sharh_data.json', 'sharh: данные для разбора');
-    summary.push(`🔎 sharh.commeta.uz: разведка, ${sec} сек`);
-    await ctx.close();
-  }
+  await run('otzovik.by — Skillbox', (p) => S.otzovikBy(p, 'https://otzovik.by/places/obrazovatelnaya-platforma-skillbox-by/'));
+  await run('sharh.commeta.uz — Lerna', (p) => S.sharh(p, 'https://sharh.commeta.uz/ru/lerna'));
 
   await browser.close();
   const total = ((Date.now() - start) / 1000).toFixed(0);
-  await sendText(`🧪 Тест 2 закончен за ${total} сек.\n\n${summary.join('\n')}`);
+  await sendText(`🧪 Тест 3 закончен за ${total} сек.\n\n${summary.join('\n')}`);
   console.log('Готово');
 })();
