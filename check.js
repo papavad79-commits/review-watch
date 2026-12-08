@@ -156,7 +156,7 @@ async function checkPoint(browser, UA, point) {
     else throw new Error('неизвестная площадка');
     if (res.captcha) throw new Error('капча');
     if (res.museum) throw new Error('2ГИС показал заглушку «браузер устарел»');
-    if (!res.reviews.length) throw new Error('не нашёл ни одного отзыва');
+    if (!res.reviews.length && !res.empty) throw new Error('не нашёл ни одного отзыва');
     return { ok: true, reviews: res.reviews, sec: (Date.now() - t0) / 1000 };
   } catch (e) {
     return { ok: false, error: String(e.message || e).split('\n')[0].slice(0, 200), sec: (Date.now() - t0) / 1000 };
@@ -198,12 +198,16 @@ async function checkPoint(browser, UA, point) {
   let okCount = 0;
 
   for (const point of points) {
-    const res = await checkPoint(browser, UA, point);
+    let res = await checkPoint(browser, UA, point);
+    if (!res.ok) {
+      await sleep(15000); // одна повторная попытка — сайты иногда грузятся медленно
+      res = await checkPoint(browser, UA, point);
+    }
     console.log(`${point.id} ${point.kind}: ${res.ok ? `${res.reviews.length} шт.` : 'ошибка'}, ${res.sec.toFixed(1)} сек`);
 
     if (MODE === 'sample') {
       if (res.ok) {
-        const r = res.reviews[0];
+        const r = res.reviews[0] || { rating: '-', date: '', author: 'отзывов пока нет', text: '' };
         sampleLines.push(`✅ <b>${esc(point.id)} ${esc(point.name)}</b> · ${esc(SOURCE_NAME[point.kind])}: ${res.reviews.length} шт.\n   ⭐${r.rating ?? '?'} · ${esc(showDate(r))} · ${esc(r.author)} · «${esc((r.text || '').slice(0, 80).replace(/\n/g, ' '))}»`);
       } else {
         sampleLines.push(`❌ <b>${esc(point.id)} ${esc(point.name)}</b> · ${esc(SOURCE_NAME[point.kind])}: ${esc(res.error)}`);
