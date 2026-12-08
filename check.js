@@ -290,6 +290,11 @@ async function checkPoint(browser, UA, point) {
   if (baselined) {
     await tgSend(`📥 Запомнил текущие отзывы: ${baselineReviews} шт. по ${baselined} точкам. Старые присылать не буду, дальше — только новые.`);
   }
+  // В чётные часы (большая проверка с картами) — короткий отчёт, если новых отзывов нет
+  if (MODE === 'auto' && withMaps && toSend.length === 0 && !baselined) {
+    const fails = failed.length ? ` Не удалось проверить: ${failed.length}.` : '';
+    await tgSend(`✅ ${now.text.slice(11)} — новых отзывов нет. Я работаю, честно, просто нет новых отзывов, проверил ${okCount} из ${points.length} точек 👀${fails}`);
+  }
   if (manual) {
     await tgSend(`✔️ Проверка завершена (${mskParts().text} МСК): точек ${points.length}, успешно ${okCount}, с ошибкой ${failed.length}, новых отзывов ${toSend.length}.`);
   }
