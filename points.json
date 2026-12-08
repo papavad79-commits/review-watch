@@ -1,0 +1,260 @@
+[
+ {
+  "id": "p01",
+  "kind": "google",
+  "name": "Skillbox, Алматы",
+  "url": "https://www.google.com/maps/place/Skillbox/@43.2296536,76.9302127,17z/data=!3m1!4b1!4m6!3m5!1s0x38836f848e66610b:0x8041577cdd022468!8m2!3d43.2296497!4d76.9327876!16s%2Fg%2F11s3qcpbl2?hl=ru"
+ },
+ {
+  "id": "p02",
+  "kind": "yandex",
+  "name": "Skillbox, Алматы",
+  "url": "https://yandex.kz/maps/org/skillbox/120551193331/"
+ },
+ {
+  "id": "p03",
+  "kind": "2gis",
+  "name": "Skillbox, Алматы",
+  "url": "https://2gis.kz/almaty/firm/70000001082801366"
+ },
+ {
+  "id": "p04",
+  "kind": "google",
+  "name": "GeekBrains, Алматы",
+  "url": "https://www.google.com/maps/place/GeekBrains/@43.2296013,76.930492,17z/data=!3m1!4b1!4m6!3m5!1s0x38836fdc97432ee3:0xf8f2a45451d91dfc!8m2!3d43.2295974!4d76.9330669!16s%2Fg%2F11s3r92lkl?hl=ru"
+ },
+ {
+  "id": "p05",
+  "kind": "yandex",
+  "name": "GeekBrains, Алматы",
+  "url": "https://yandex.kz/maps/org/geekbrains/240368621808/"
+ },
+ {
+  "id": "p06",
+  "kind": "2gis",
+  "name": "GeekBrains, Алматы",
+  "url": "https://2gis.kz/almaty/firm/70000001082801397"
+ },
+ {
+  "id": "p07",
+  "kind": "2gis",
+  "name": "Алматы (3-я точка 2ГИС)",
+  "url": "https://2gis.kz/almaty/firm/70000001061025711"
+ },
+ {
+  "id": "p08",
+  "kind": "google",
+  "name": "Skillbox, Ташкент",
+  "url": "https://www.google.com/maps/place/%D0%9E%D0%BD%D0%BB%D0%B0%D0%B9%D0%BD+%D0%BA%D1%83%D1%80%D1%81%D1%8B+Skillbox+%D0%A3%D0%B7%D0%B1%D0%B5%D0%BA%D0%B8%D1%81%D1%82%D0%B0%D0%BD/@41.339448,35.5026884,4z/data=!4m10!1m2!2m1!1zc2tpbGxib3gg0YLQsNGI0LrQtdC90YI!3m6!1s0x38ae8bb19114fca1:0x8cff62691695f129!8m2!3d41.3020282!4d69.2693144!15sChdza2lsbGJveCDRgtCw0YjQutC10L3RgpIBBWNsYXNz4AEA!16s%2Fg%2F11t5cln_x6?hl=ru"
+ },
+ {
+  "id": "p09",
+  "kind": "yandex",
+  "name": "Skillbox, Ташкент",
+  "url": "https://yandex.uz/maps/org/229433604111/"
+ },
+ {
+  "id": "p10",
+  "kind": "google",
+  "name": "GeekBrains, Ташкент",
+  "url": "https://www.google.com/maps/place/GeekBrains/@41.3021551,69.2690355,17z/data=!3m1!4b1!4m6!3m5!1s0x38ae8b0bdffff3bb:0xe6ee5b61132dec3b!8m2!3d41.3021551!4d69.2690355!16s%2Fg%2F11pctjl_9c?hl=ru"
+ },
+ {
+  "id": "p11",
+  "kind": "yandex",
+  "name": "Ташкент (профиль 37916313145)",
+  "url": "https://yandex.uz/profile/37916313145"
+ },
+ {
+  "id": "p12",
+  "kind": "2gis",
+  "name": "Skillbox, Ташкент",
+  "url": "https://2gis.uz/tashkent/firm/70000001059098640"
+ },
+ {
+  "id": "p13",
+  "kind": "sharh",
+  "name": "Lerna, Ташкент",
+  "url": "https://sharh.commeta.uz/ru/lerna"
+ },
+ {
+  "id": "p14",
+  "kind": "sharh",
+  "name": "Skillbox, Ташкент",
+  "url": "https://sharh.commeta.uz/ru/skillbox"
+ },
+ {
+  "id": "p15",
+  "kind": "google",
+  "name": "Lerna, Ташкент",
+  "url": "https://www.google.com/maps/place/Lerna+%D0%A3%D0%B7%D0%B1%D0%B5%D0%BA%D0%B8%D1%81%D1%82%D0%B0%D0%BD/@41.3019467,69.2666244,17z/data=!3m1!4b1!4m6!3m5!1s0x38ae8d91b4a19521:0x6fc32736343fdb65!8m2!3d41.3019427!4d69.2691993!16s%2Fg%2F11s42n42cr?hl=ru"
+ },
+ {
+  "id": "p17",
+  "kind": "google",
+  "name": "Skillbox, Бишкек",
+  "url": "https://www.google.com/maps/place/%D0%9E%D0%BD%D0%BB%D0%B0%D0%B9%D0%BD+%D0%BA%D1%83%D1%80%D1%81%D1%8B+Skillbox+-+%D0%91%D0%B8%D1%88%D0%BA%D0%B5%D0%BA/@42.8726938,74.5939912,17z/data=!4m10!1m2!2m1!1zc2tpbGxib3gsINC60YvRgNCz0LfRgdGC0LDQvQ!3m6!1s0x389eb769e6e283bd:0xd276c050666f5b1b!8m2!3d42.8726858!4d74.5965325!15sChxza2lsbGJveCwg0LrRi9GA0LPQt9GB0YLQsNC9kgEQZWR1Y2F0aW9uX2NlbnRlcuABAA!16s%2Fg%2F11t5cnww_7?hl=ru"
+ },
+ {
+  "id": "p18",
+  "kind": "yandex",
+  "name": "Skillbox, Бишкек",
+  "url": "https://yandex.by/maps/org/skillbox/44124394541/"
+ },
+ {
+  "id": "p19",
+  "kind": "google",
+  "name": "Skillbox GeekBrains, Бишкек",
+  "url": "https://www.google.com/maps/place/Skillbox+GeekBrains/@42.8726979,74.5940248,17z/data=!3m1!4b1!4m6!3m5!1s0x389eb7ac40fc7da9:0x49a9ea5ddb4abc5f!8m2!3d42.872694!4d74.5965997!16s%2Fg%2F11rhxn40z2?hl=ru"
+ },
+ {
+  "id": "p20",
+  "kind": "yandex",
+  "name": "GeekBrains, Бишкек",
+  "url": "https://yandex.by/maps/org/geekbrains/74827069828/"
+ },
+ {
+  "id": "p21",
+  "kind": "2gis",
+  "name": "Бишкек",
+  "url": "https://2gis.kg/bishkek/firm/70000001059701572"
+ },
+ {
+  "id": "p23",
+  "kind": "yandex",
+  "name": "Skillbox, Кишинёв",
+  "url": "https://yandex.by/maps/org/skillbox/166714940842/"
+ },
+ {
+  "id": "p24",
+  "kind": "google",
+  "name": "GeekBrains, Кишинёв",
+  "url": "https://www.google.com/maps/place/GeekBrains/@47.0161138,28.8445274,17z/data=!3m1!4b1!4m6!3m5!1s0x40c97d40f573af99:0x8d90d71c921ff502!8m2!3d47.0161138!4d28.8445274!16s%2Fg%2F11pctjr1cq?hl=ru"
+ },
+ {
+  "id": "p25",
+  "kind": "yandex",
+  "name": "Кишинёв (профиль 197687058220)",
+  "url": "https://yandex.by/profile/197687058220"
+ },
+ {
+  "id": "p26",
+  "kind": "google",
+  "name": "Skillbox, Ереван",
+  "url": "https://www.google.com/maps/place/%D0%9E%D0%BD%D0%BB%D0%B0%D0%B9%D0%BD+%D0%BA%D1%83%D1%80%D1%81%D1%8B+Skillbox+-+%D0%90%D1%80%D0%BC%D0%B5%D0%BD%D0%B8%D1%8F/@40.1794988,44.5082642,17z/data=!3m1!4b1!4m6!3m5!1s0x406abd1a05f80ed9:0xda19b43ebc093d6f!8m2!3d40.1794947!4d44.5108391!16s%2Fg%2F11twc2t5dy?hl=ru"
+ },
+ {
+  "id": "p27",
+  "kind": "yandex",
+  "name": "Skillbox, Ереван",
+  "url": "https://yandex.by/maps/org/skillbox_am/162910158533/"
+ },
+ {
+  "id": "p28",
+  "kind": "google",
+  "name": "GeekBrains, Ереван",
+  "url": "https://www.google.com/maps/place/GeekBrains/@40.1794988,44.5082642,17z/data=!3m1!4b1!4m6!3m5!1s0x406abd49a2a70fff:0x8973b867f3143e96!8m2!3d40.1794947!4d44.5108391!16s%2Fg%2F11sn_7pfg1?hl=ru"
+ },
+ {
+  "id": "p29",
+  "kind": "yandex",
+  "name": "GeekBrains, Ереван",
+  "url": "https://yandex.by/maps/org/geekbrains/72079163228/"
+ },
+ {
+  "id": "p30",
+  "kind": "google",
+  "name": "Skillbox, Баку",
+  "url": "https://www.google.com/maps/place/Skillbox/@40.3853423,49.8261176,17z/data=!3m1!4b1!4m6!3m5!1s0x40307d0229a8afbb:0xe48f3addeac86cda!8m2!3d40.3853382!4d49.8286925!16s%2Fg%2F11tfxzj7kn?hl=ru"
+ },
+ {
+  "id": "p31",
+  "kind": "yandex",
+  "name": "Skillbox, Баку",
+  "url": "https://yandex.by/maps/org/skillbox/175896772456/"
+ },
+ {
+  "id": "p32",
+  "kind": "google",
+  "name": "GeekBrains, Баку",
+  "url": "https://www.google.com/maps/place/GeekBrains/@40.3854442,49.8287815,17z/data=!3m1!4b1!4m6!3m5!1s0x40307d1a687fe84d:0x783368843416b1!8m2!3d40.3854442!4d49.8287815!16s%2Fg%2F11tjf4s_0s?hl=ru"
+ },
+ {
+  "id": "p33",
+  "kind": "yandex",
+  "name": "GeekBrains, Баку",
+  "url": "https://yandex.by/maps/org/geekbrains/212246182713/"
+ },
+ {
+  "id": "p34",
+  "kind": "google",
+  "name": "Skillbox, Душанбе",
+  "url": "https://www.google.com/maps/place/%D0%9E%D0%BD%D0%BB%D0%B0%D0%B9%D0%BD+%D0%BA%D1%83%D1%80%D1%81%D1%8B+Skillbox+Ta%D0%B4%D0%B6%D0%B8%D0%BA%D0%B8%D1%81%D1%82%D0%B0%D0%BD/@38.567963,68.7965983,17z/data=!3m1!4b1!4m6!3m5!1s0x38b5d184848d0417:0xb7cc808afeb769b!8m2!3d38.5679588!4d68.7991732!16s%2Fg%2F11t6vh26wm?hl=ru"
+ },
+ {
+  "id": "p35",
+  "kind": "yandex",
+  "name": "Skillbox, Душанбе",
+  "url": "https://yandex.by/maps/org/skillbox/63408399476/"
+ },
+ {
+  "id": "p38",
+  "kind": "google",
+  "name": "GeekBrains, Душанбе",
+  "url": "https://www.google.com/maps/place/data=!4m2!3m1!1s0x38b5d1429a8232bf:0xbb68e7f49cd4769a?hl=ru"
+ },
+ {
+  "id": "p39",
+  "kind": "yandex",
+  "name": "Душанбе (профиль 139719704793)",
+  "url": "https://yandex.by/profile/139719704793"
+ },
+ {
+  "id": "p42",
+  "kind": "google",
+  "name": "ООО Байскилз (Skillbox), Минск",
+  "url": "https://www.google.com/maps/place/%D0%9E%D0%9E%D0%9E+%D0%91%D0%B0%D0%B9%D1%81%D0%BA%D0%B8%D0%BB%D0%B7/@53.9221798,27.6135535,13z/data=!4m6!3m5!1s0x46dbcf6029a35e5f:0xb67b282e1114ac60!8m2!3d53.925901!4d27.6150019!16s%2Fg%2F11pg8h89xh?hl=ru"
+ },
+ {
+  "id": "p44",
+  "kind": "yandex",
+  "name": "Skillbox, Минск",
+  "url": "https://yandex.by/maps/org/skillbox/169998040956/"
+ },
+ {
+  "id": "p45",
+  "kind": "otzovik",
+  "name": "Skillbox, Беларусь",
+  "url": "https://otzovik.by/places/obrazovatelnaya-platforma-skillbox-by/"
+ },
+ {
+  "id": "p46",
+  "kind": "google",
+  "name": "GeekBrains, Минск",
+  "url": "https://www.google.com/maps/place/GeekBrains/@53.9260112,27.6121962,17z/data=!3m1!4b1!4m6!3m5!1s0x46dbcf0d4e6636e1:0xdf8000a473691c6e!8m2!3d53.9260081!4d27.6147711!16s%2Fg%2F11s0jp6g3n?hl=ru"
+ },
+ {
+  "id": "p47",
+  "kind": "yandex",
+  "name": "GeekBrains, Минск",
+  "url": "https://yandex.by/maps/org/geekbrains/81139597481/"
+ },
+ {
+  "id": "p48",
+  "kind": "yandex",
+  "name": "Lerna, Минск",
+  "url": "https://yandex.by/maps/org/lerna/59371878875/"
+ },
+ {
+  "id": "p49",
+  "kind": "yandex",
+  "name": "Lerna Corp, Минск",
+  "url": "https://yandex.by/maps/org/lerna_corp/106821166657/"
+ },
+ {
+  "id": "p50",
+  "kind": "google",
+  "name": "LernaCorp, Минск",
+  "url": "https://www.google.com/maps/place/LernaCorp/@53.9260081,-6.1352289,4z/data=!4m10!1m2!2m1!1sLernacorp!3m6!1s0x46dbcf29d9bfc167:0x221c8bce7694e5bc!8m2!3d53.9260081!4d27.6147711!15sCglMZXJuYWNvcnCSARBlZHVjYXRpb25fY2VudGVy4AEA!16s%2Fg%2F11pzkkjfg1?hl=ru"
+ }
+]
