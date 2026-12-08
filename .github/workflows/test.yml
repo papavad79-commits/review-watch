@@ -23,7 +23,7 @@ jobs:
           npx playwright install --with-deps chromium
 
       - name: Run test
-        run: node test.js
+        run: node test2.js
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
