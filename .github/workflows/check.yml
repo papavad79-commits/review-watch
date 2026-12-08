@@ -1,0 +1,50 @@
+name: check
+
+on:
+  schedule:
+    # 8:07 … 22:07 по Москве (в UTC это 5:07 … 19:07).
+    # Каждый час: 2ГИС, otzovik, sharh. В чётные часы ещё Google и Яндекс.
+    - cron: '7 5-19 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'all — всё сразу, today — отзывы за сегодня, sample — пробный (без записи)'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - today
+          - sample
+
+concurrency:
+  group: review-watch
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Playwright
+        run: |
+          npm install playwright@1
+          npx playwright install --with-deps chromium
+
+      - name: Check reviews
+        run: node check.js
+        env:
+          MODE: ${{ github.event_name == 'schedule' && 'auto' || inputs.mode }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
