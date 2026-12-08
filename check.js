@@ -11,6 +11,7 @@ const POINTS = require('./points.json');
 
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 let CHAT = process.env.TELEGRAM_CHAT_ID;
+const TOPIC = (process.env.TELEGRAM_TOPIC_ID || '').trim(); // номер темы в группе; пусто = General
 const SB_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const SB_KEY = process.env.SUPABASE_KEY;
 const MODE = (process.env.MODE || 'auto').trim().toLowerCase();
@@ -41,7 +42,7 @@ async function tgSend(html) {
       const r = await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: CHAT, text: wellFormed(html).slice(0, 4000), parse_mode: 'HTML', disable_web_page_preview: true }),
+        body: JSON.stringify({ chat_id: CHAT, ...(TOPIC ? { message_thread_id: Number(TOPIC) } : {}), text: wellFormed(html).slice(0, 4000), parse_mode: 'HTML', disable_web_page_preview: true }),
       });
       const j = await r.json();
       if (j.ok) return true;
