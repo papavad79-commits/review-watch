@@ -1,6 +1,6 @@
 // review-watch: проверка отзывов и отправка в Telegram.
 // Режимы (переменная MODE):
-//   auto   — по расписанию: лёгкие площадки каждый час, карты только в чётные часы (МСК)
+//   auto   — по расписанию (Cloudflare, 9:00 и 15:00 МСК): все площадки
 //   all    — все площадки сразу (как auto, но без учёта часа)
 //   today  — ручная проверка: все отзывы за сегодня (МСК) + новые как обычно
 //   sample — только посмотреть: по каждой точке самый свежий отзыв, в базу ничего не пишем
@@ -173,7 +173,7 @@ async function checkPoint(browser, UA, point) {
   }
   const now = mskParts();
   const manual = MODE !== 'auto';
-  const withMaps = MODE !== 'auto' || now.hour % 2 === 0;
+  const withMaps = true; // с 14.12.2026: 2 проверки в день (9:00 и 15:00 МСК), каждый раз все площадки
   const points = POINTS.filter((p) => withMaps || !MAPS.has(p.kind));
   console.log(`Режим ${MODE}, ${now.text} МСК, точек: ${points.length}`);
 
@@ -290,8 +290,8 @@ async function checkPoint(browser, UA, point) {
   if (baselined) {
     await tgSend(`📥 Запомнил текущие отзывы: ${baselineReviews} шт. по ${baselined} точкам. Старые присылать не буду, дальше — только новые.`);
   }
-  // В чётные часы (большая проверка с картами) — короткий отчёт, если новых отзывов нет
-  if (MODE === 'auto' && withMaps && toSend.length === 0 && !baselined) {
+  // После автопроверки — короткий отчёт, если новых отзывов нет
+  if (MODE === 'auto' && toSend.length === 0 && !baselined) {
     const fails = failed.length ? ` Не удалось проверить: ${failed.length}.` : '';
     await tgSend(`✅ ${now.text.slice(11)} — новых отзывов нет. Я работаю, честно, просто нет новых отзывов, проверил ${okCount} из ${points.length} точек 👀${fails}`);
   }
