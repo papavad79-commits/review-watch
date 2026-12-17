@@ -1,16 +1,17 @@
-// Тест 3: проверяем парсеры — что реально достаём с каждой площадки.
+// Разведка 2ГИС: что видит бот и какие запросы делает страница.
 
 const { chromium } = require('playwright');
-const S = require('./sources.js');
 
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const CHAT = process.env.TELEGRAM_CHAT_ID;
+const TOPIC = (process.env.TELEGRAM_TOPIC_ID || '').trim();
 
 async function tg(method, form) {
   try {
+    if (TOPIC) form.append('message_thread_id', TOPIC);
     const r = await fetch(`https://api.telegram.org/bot${TOKEN}/${method}`, { method: 'POST', body: form });
     const j = await r.json();
-    if (!j.ok) console.log(`Telegram ${method}: ошибка ${j.error_code}`);
+    if (!j.ok) console.log(`Telegram ${method}: ${j.error_code} ${j.description}`);
   } catch (e) {
     console.log(`Telegram ${method}: не отправилось`);
   }
@@ -18,7 +19,7 @@ async function tg(method, form) {
 function sendText(text) {
   const f = new FormData();
   f.append('chat_id', CHAT);
-  f.append('text', text.slice(0, 4000));
+  f.append('text', (text.toWellFormed ? text.toWellFormed() : text).slice(0, 4000));
   f.append('disable_web_page_preview', 'true');
   return tg('sendMessage', f);
 }
@@ -33,65 +34,48 @@ function sendDoc(content, filename, caption) {
   const f = new FormData();
   f.append('chat_id', CHAT);
   f.append('caption', caption.slice(0, 1000));
-  f.append('document', new Blob([content]), filename);
+  f.append('document', new Blob([content], { type: 'application/octet-stream' }), filename);
   return tg('sendDocument', f);
 }
 
-function show(list) {
-  return list
-    .slice(0, 3)
-    .map((r) => `⭐${r.rating ?? '?'} | ${r.iso ? r.iso.slice(0, 10) : r.date} | ${r.author}\n   ${(r.text || '').slice(0, 90).replace(/\n/g, ' ')}`)
-    .join('\n');
-}
-
 (async () => {
-  const start = Date.now();
-  await sendText('🧪 Тест 3: проверяю, как бот достаёт отзывы.');
-
   const browser = await chromium.launch();
   const UA = `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${browser.version()} Safari/537.36`;
-  const newPage = async () => {
-    const ctx = await browser.newContext({ locale: 'ru-RU', timezoneId: 'Asia/Almaty', viewport: { width: 1280, height: 900 }, userAgent: UA });
-    return { ctx, page: await ctx.newPage() };
-  };
-  const summary = [];
+  const ctx = await browser.newContext({ locale: 'ru-RU', timezoneId: 'Asia/Almaty', viewport: { width: 1280, height: 900 }, userAgent: UA });
+  const page = await ctx.newPage();
 
-  async function run(name, fn) {
-    const t0 = Date.now();
-    const { ctx, page } = await newPage();
-    let msg = '';
-    try {
-      const res = await fn(page);
-      const sec = ((Date.now() - t0) / 1000).toFixed(1);
-      const extra = Object.entries(res)
-        .filter(([k]) => k !== 'reviews')
-        .map(([k, v]) => `${k}: ${typeof v === 'string' ? v.slice(0, 1500) : v}`)
-        .join('\n');
-      msg = `${name}\n${sec} сек, найдено отзывов: ${res.reviews.length}\n${extra}\n\nПервые 3:\n${show(res.reviews)}`;
-      summary.push(`${res.reviews.length ? '✅' : '❌'} ${name}: ${res.reviews.length} шт., ${sec} сек`);
-      if (!res.reviews.length) {
-        try { await sendPhoto(await page.screenshot(), name); } catch (e) {}
-      }
-    } catch (e) {
-      msg = `${name}\n❌ ошибка: ${String(e.message || e).split('\n')[0].slice(0, 300)}`;
-      summary.push(`❌ ${name}: ошибка`);
-      try { await sendPhoto(await page.screenshot(), name); } catch (e2) {}
+  const reqs = [];
+  page.on('response', async (res) => {
+    const u = res.url();
+    if (/\.(png|jpe?g|webp|svg|woff2?|css|ico)(\?|$)/i.test(u)) return;
+    let body = '';
+    if (/review|feedback|otzyv|api/i.test(u)) {
+      try { body = (await res.text()).slice(0, 3000); } catch (e) {}
     }
-    await sendText(msg);
-    await ctx.close();
+    reqs.push({ status: res.status(), url: u.replace(/key=[^&]+/, 'key=…'), body });
+  });
+
+  const target = 'https://2gis.kz/almaty/firm/70000001082801366/tab/reviews';
+  try {
+    await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.waitForTimeout(8000);
+    await page.mouse.wheel(0, 2000);
+    await page.waitForTimeout(4000);
+  } catch (e) {
+    await sendText(`2ГИС: ошибка загрузки: ${String(e.message || e).slice(0, 300)}`);
   }
 
-  await run('Google — Skillbox Алматы', (p) =>
-    S.google(p, 'https://www.google.com/maps/place/Skillbox/@43.2296536,76.9302127,17z/data=!3m1!4b1!4m6!3m5!1s0x38836f848e66610b:0x8041577cdd022468!8m2!3d43.2296497!4d76.9327876!16s%2Fg%2F11s3qcpbl2?hl=ru')
+  let text = '';
+  try { text = await page.evaluate(() => document.body.innerText); } catch (e) {}
+  const hosts = [...new Set(reqs.map((r) => { try { return new URL(r.url).host; } catch (e) { return '?'; } }))];
+  const reviewReqs = reqs.filter((r) => /review|feedback|otzyv/i.test(r.url));
+
+  await sendText(
+    `🔎 Разведка 2ГИС\nИтоговый адрес: ${page.url()}\nЗаголовок: ${await page.title()}\n\nХосты (${hosts.length}):\n${hosts.join('\n')}\n\nЗапросы про отзывы (${reviewReqs.length}):\n${reviewReqs.map((r) => `${r.status} ${r.url.slice(0, 200)}`).join('\n') || 'нет'}\n\nТекст страницы:\n${text.slice(0, 800)}`
   );
-  await run('Яндекс — GeekBrains Алматы', (p) => S.yandex(p, 'https://yandex.kz/maps/org/geekbrains/240368621808/reviews/'));
-  await run('Яндекс (ссылка-профиль) — yandex.uz/profile/37916313145', (p) => S.yandex(p, 'https://yandex.uz/profile/37916313145'));
-  await run('2ГИС — Алматы', (p) => S.twogis(p, 'https://2gis.kz/almaty/firm/70000001061025711/tab/reviews'));
-  await run('otzovik.by — Skillbox', (p) => S.otzovikBy(p, 'https://otzovik.by/places/obrazovatelnaya-platforma-skillbox-by/'));
-  await run('sharh.commeta.uz — Lerna', (p) => S.sharh(p, 'https://sharh.commeta.uz/ru/lerna'));
+  try { await sendPhoto(await page.screenshot(), '2ГИС глазами бота'); } catch (e) {}
+  await sendDoc(JSON.stringify({ finalUrl: page.url(), text: text.slice(0, 20000), reqs }, null, 1), '2gis_recon.json', '2ГИС: данные для разбора');
 
   await browser.close();
-  const total = ((Date.now() - start) / 1000).toFixed(0);
-  await sendText(`🧪 Тест 3 закончен за ${total} сек.\n\n${summary.join('\n')}`);
   console.log('Готово');
 })();
