@@ -156,88 +156,50 @@ async function yandex(page, url) {
 }
 
 // ---------- 2ГИС ----------
-// Ловим ключ API со страницы и сам ответ с отзывами. Свой запрос (сортировка по дате)
-// делаем ИЗНУТРИ страницы — так 2ГИС видит обычный браузер.
+// С декабря 2026 сайт 2ГИС закрыт защитой от ботов, поэтому идём сразу в API отзывов
+// с ключом, который использует сам сайт 2ГИС (можно заменить секретом TWOGIS_KEY).
+const TWOGIS_KEY = process.env.TWOGIS_KEY || '6e7e1929-4ea9-4a5d-8c05-d601860389bd';
+
 async function twogis(page, url) {
-  let key = null;
-  let branchUrl = null;
-  let pageJson = null;
-  const onResp = async (res) => {
-    const u = res.url();
-    if (!/public-api\.reviews\.2gis\.com/.test(u)) return;
-    try {
-      const k = new URL(u).searchParams.get('key');
-      if (k && !key) key = k;
-    } catch (e) {}
-    if (/\/branches\/\d+\/reviews/.test(u)) {
-      if (!branchUrl) branchUrl = u;
-      try {
-        const j = await res.json();
-        if (j && Array.isArray(j.reviews) && !pageJson) pageJson = j;
-      } catch (e) {}
-    }
-  };
-  page.on('response', onResp);
   const m = url.match(/firm\/(\d+)/);
   const firmId = m ? m[1] : null;
   const u0 = new URL(url);
   const city = u0.pathname.split('/firm/')[0].replace(/\/search\/.*$/, '');
   const target = firmId ? `${u0.origin}${city}/firm/${firmId}/tab/reviews` : url;
+  if (!firmId) return { reviews: [], error: 'в ссылке нет номера фирмы', target };
 
-  await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 60000 });
-  for (let i = 0; i < 12 && !(key && pageJson); i++) await settle(page, 1000);
-  const museum = page.url().includes('/museum');
-  page.off('response', onResp);
-
-  const map = (list) =>
-    list.map((x) => ({
-      id: String(x.id),
-      author: (x.user && (x.user.name || x.user.first_name)) || '',
-      rating: x.rating || null,
-      date: '',
-      iso: x.date_created || null,
-      text: SHORT(x.text),
-      url: target,
-    }));
-
-  const candidates = [];
-  if (branchUrl) {
-    const a = new URL(branchUrl);
-    a.searchParams.set('sort_by', 'date_created');
-    a.searchParams.set('limit', '20');
-    candidates.push(a.toString());
-  }
-  if (key && firmId) {
-    for (const v of ['3.0', '2.0']) {
-      candidates.push(`https://public-api.reviews.2gis.com/${v}/branches/${firmId}/reviews?limit=20&sort_by=date_created&is_advertiser=false&rated=true&without_my_first_review=false&key=${key}&locale=ru_RU`);
-    }
-  }
+  const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+  const fields = 'meta.providers,meta.branch_rating,meta.branch_reviews_count,meta.total_count,reviews.hiding_reason,reviews.emojis,reviews.trust_factors';
+  const candidates = ['3.0', '2.0'].map(
+    (v) => `https://public-api.reviews.2gis.com/${v}/branches/${firmId}/reviews?limit=20&offset=0&is_advertiser=false&fields=${encodeURIComponent(fields)}&without_my_first_review=false&rated=false&sort_by=date_created&key=${TWOGIS_KEY}&locale=ru_RU`
+  );
 
   let error = '';
   for (const c of candidates) {
     try {
-      const out = await page.evaluate(async (u) => {
-        const r = await fetch(u, { credentials: 'omit' });
-        let j = null;
-        try { j = await r.json(); } catch (e) {}
-        return { status: r.status, reviews: j && Array.isArray(j.reviews) ? j.reviews : null };
-      }, c);
-      if (out.reviews) {
-        const reviews = map(out.reviews).sort((a, b) => String(b.iso || '').localeCompare(String(a.iso || '')));
-        return { reviews, museum, via: 'api', target };
+      const r = await fetch(c, { headers: { 'User-Agent': UA, Accept: 'application/json', Origin: u0.origin, Referer: `${u0.origin}/`, 'Accept-Language': 'ru-RU,ru;q=0.9' } });
+      let j = null;
+      try { j = await r.json(); } catch (e) {}
+      if (j && Array.isArray(j.reviews)) {
+        const reviews = j.reviews
+          .map((x) => ({
+            id: String(x.id),
+            author: (x.user && (x.user.name || x.user.first_name)) || '',
+            rating: x.rating || null,
+            date: '',
+            iso: x.date_created || null,
+            text: SHORT(x.text),
+            url: target,
+          }))
+          .sort((a, b) => String(b.iso || '').localeCompare(String(a.iso || '')));
+        return { reviews, empty: reviews.length === 0, via: 'api', target };
       }
-      error = `API ответил ${out.status}`;
+      error = `API ответил ${r.status}`;
     } catch (e) {
       error = String(e.message || e).split('\n')[0];
     }
   }
-  // Запасной путь: то, что страница загрузила сама (без сортировки по дате)
-  if (pageJson) {
-    const reviews = map(pageJson.reviews).sort((a, b) => String(b.iso || '').localeCompare(String(a.iso || '')));
-    return { reviews, museum, via: 'page', target };
-  }
-  if (!key) error = error || 'не нашёл ключ API на странице 2ГИС';
-  return { reviews: [], museum, error, target };
+  return { reviews: [], error, target };
 }
 
 // ---------- otzovik.by (простой запрос, без браузера) ----------
