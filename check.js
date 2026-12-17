@@ -156,7 +156,7 @@ async function checkPoint(browser, UA, point) {
     else throw new Error('неизвестная площадка');
     if (res.captcha) throw new Error('капча');
     if (res.museum) throw new Error('2ГИС показал заглушку «браузер устарел»');
-    if (!res.reviews.length && !res.empty) throw new Error('не нашёл ни одного отзыва');
+    if (!res.reviews.length && !res.empty) throw new Error(res.error ? `не нашёл отзывов (${res.error})` : 'не нашёл ни одного отзыва');
     return { ok: true, reviews: res.reviews, sec: (Date.now() - t0) / 1000 };
   } catch (e) {
     return { ok: false, error: String(e.message || e).split('\n')[0].slice(0, 200), sec: (Date.now() - t0) / 1000 };
@@ -203,7 +203,7 @@ async function checkPoint(browser, UA, point) {
       await sleep(15000); // одна повторная попытка — сайты иногда грузятся медленно
       res = await checkPoint(browser, UA, point);
     }
-    console.log(`${point.id} ${point.kind}: ${res.ok ? `${res.reviews.length} шт.` : 'ошибка'}, ${res.sec.toFixed(1)} сек`);
+    console.log(`${point.id} ${point.kind}: ${res.ok ? `${res.reviews.length} шт.` : `ошибка — ${res.error}`}, ${res.sec.toFixed(1)} сек`);
 
     if (MODE === 'sample') {
       if (res.ok) {
@@ -292,7 +292,7 @@ async function checkPoint(browser, UA, point) {
   }
   // После автопроверки — короткий отчёт, если новых отзывов нет
   if (MODE === 'auto' && toSend.length === 0 && !baselined) {
-    const fails = failed.length ? ` Не удалось проверить: ${failed.length}.` : '';
+    const fails = failed.length ? `\n\n⚠️ Не удалось проверить (${failed.length}): ${failed.map((f) => `${esc(f.point.name)} · ${esc(SOURCE_NAME[f.point.kind])}`).join('; ')}.` : '';
     await tgSend(`✅ ${now.text.slice(11)} — новых отзывов нет. Я работаю, честно, просто нет новых отзывов, проверил ${okCount} из ${points.length} точек 👀${fails}`);
   }
   if (manual) {
